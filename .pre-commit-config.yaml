@@ -17,7 +17,7 @@ repos:
         name: YAML Lint
   # https://github.com/aristanetworks/j2lint/releases
   - repo: https://github.com/aristanetworks/j2lint.git
-    rev: v1.2.0
+    rev: v1.3.0
     hooks:
       - id: j2lint
         name: Jinja2-Linter
@@ -25,13 +25,13 @@ repos:
           - templates
   # https://github.com/jackdewinter/pymarkdown/releases
   - repo: https://github.com/jackdewinter/pymarkdown.git
-    rev: v0.9.41
+    rev: v0.9.43
     hooks:
       - id: pymarkdown
         name: Markdown Lint
   # https://github.com/ansible/ansible-lint/releases
   - repo: https://github.com/ansible/ansible-lint.git
-    rev: v26.10.1
+    rev: v26.11.1
     hooks:
       - id: ansible-lint
         name: Ansible Lint
@@ -39,9 +39,9 @@ repos:
         language_version: python3
         additional_dependencies:
           # https://pypi.org/project/ansible/
-          - ansible==14.5.0
+          - ansible==15.1.0
           # https://github.com/kellyjonbrazil/jc/releases
-          - jc==1.26.0
+          - jc==1.26.3
           # https://github.com/jmespath/jmespath.py/tags
-          - jmespath==1.0.1
+          - jmespath==1.1.0
 ...
