@@ -17,13 +17,13 @@
 - name: etchosts
   src: https://git.coop/webarch/etchosts.git
   # https://git.coop/webarch/etchosts/-/releases
-  version: 1.6.0  # etchosts
+  version: 1.7.0  # etchosts
   scm: git
 
 - name: mariadb
   src: https://git.coop/webarch/mariadb.git
   # https://git.coop/webarch/mariadb/-/releases
-  version: 4.0.0  # mariadb
+  version: 4.3.1  # mariadb
   scm: git
 
 - name: nginx
@@ -41,12 +41,12 @@
 - name: systemd
   src: https://git.coop/webarch/systemd.git
   # https://git.coop/webarch/systemd/-/releases
-  version: 2.12.3  # systemd
+  version: 2.12.5  # systemd
   scm: git
 
 - name: users
   src: https://git.coop/webarch/users.git
   # https://git.coop/webarch/users/-/releases
-  version: 5.61.0  # users
+  version: 5.68.0  # users
   scm: git
 ...

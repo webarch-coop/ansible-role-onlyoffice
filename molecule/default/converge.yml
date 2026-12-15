@@ -157,6 +157,7 @@
         # tasks_from: apt.yml
       vars:  # noqa var-naming[no-role-prefix]
         onlyoffice: true
+        onlyoffice_docserver_version: 9.4.0-129
         onlyoffice_docservice_host: "{{ ansible_facts.default_ipv4.address }}"
         onlyoffice_docservice_port: "8000"
         onlyoffice_ds_host: "{{ ansible_facts.default_ipv4.address }}"
