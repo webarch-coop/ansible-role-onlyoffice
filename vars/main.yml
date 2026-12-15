@@ -152,7 +152,6 @@ onlyoffice_pkg:
   - onlyoffice-documentserver
   - onlyoffice-documentserver-de
   - onlyoffice-documentserver-ee
-  - onlyoffice-documentserver-enterprise
   - onlyoffice-documentserver-ie
   - onlyoffice-xmppserver
   - ttf-mscorefonts-installer
