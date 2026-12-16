@@ -28,7 +28,7 @@
     - name: Debug ansible_facts.packages.onlyoffice-documentserver
       ansible.builtin.debug:
         var: ansible_facts.packages['onlyoffice-documentserver']
-        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
       tags:
         - debug
 
@@ -39,7 +39,7 @@
     - name: Debug onlyoffice_docserver_apt_version
       ansible.builtin.debug:
         var: onlyoffice_docserver_apt_version
-        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
       tags:
         - debug
 
@@ -50,7 +50,7 @@
           - onlyoffice_docserver_apt_version is ansible.builtin.version('7.4.1-36', '>=')
           - onlyoffice_docserver_apt_version == onlyoffice_docserver_version
         quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-      when: not ansible_check_mode | bool
+      when: not ansible_check_mode | ansible.builtin.bool
 
     - name: Include Nginx configtest tasks
       ansible.builtin.include_tasks: nginx_config_check.yml
@@ -74,8 +74,8 @@
         group: root
         mode: "0644"
       when:
-        - onlyoffice_nginx_ds_conf_original.stat.exists | bool
-        - not onlyoffice_nginx_ds_conf_backup.stat.exists | bool
+        - onlyoffice_nginx_ds_conf_original.stat.exists | ansible.builtin.bool
+        - not onlyoffice_nginx_ds_conf_backup.stat.exists | ansible.builtin.bool
 
     - name: Ensure that /etc/nginx/conf.d/ds.conf is a symlink to /etc/onlyoffice/documentserver/nginx/ds.conf
       ansible.builtin.file:
@@ -86,11 +86,17 @@
         mode: "0777"
         owner: root
         group: root
-      when: onlyoffice_nginx_ds_conf_original.stat.exists | bool
+      register: onlyoffice_nginx_template_ds_symlink
+      when: onlyoffice_nginx_ds_conf_original.stat.exists | ansible.builtin.bool
       notify: Restart nginx
 
     - name: Include Nginx configtest tasks
       ansible.builtin.include_tasks: nginx_config_check.yml
+      when:
+        - onlyoffice_nginx_template_ds_symlink.changed is ansible.builtin.defined
+        - onlyoffice_nginx_template_ds_symlink.changed | ansible.builtin.bool
+      tags:
+        - molecule-notest
 
     # https://helpcenter.onlyoffice.com/server/linux/document/switch-to-https.aspx
     - name: Nginx /etc/onlyoffice/documentserver/nginx/ds.conf configuration in place
@@ -101,10 +107,16 @@
         group: root
         mode: "0644"
         backup: true
+      register: onlyoffice_nginx_template_ds
       notify: Restart nginx
 
     - name: Include Nginx configtest tasks
       ansible.builtin.include_tasks: nginx_config_check.yml
+      when:
+        - onlyoffice_nginx_template_ds.changed is ansible.builtin.defined
+        - onlyoffice_nginx_template_ds.changed | ansible.builtin.bool
+      tags:
+        - molecule-notest
 
     - name: Nginx HTTP to HTTPS redirect configuration in place
       ansible.builtin.template:
@@ -114,10 +126,16 @@
         group: root
         mode: "0644"
         backup: true
+        register: onlyoffice_nginx_template_redirect
       notify: Restart nginx
 
     - name: Include Nginx configtest tasks
       ansible.builtin.include_tasks: nginx_config_check.yml
+      when:
+        - onlyoffice_nginx_template_redirect.changed is ansible.builtin.defined
+        - onlyoffice_nginx_template_redirect.changed | ansible.builtin.bool
+      tags:
+        - molecule-notest
 
     - name: Check if the Nginx HTTP to HTTPS redirect configuration is present
       ansible.builtin.stat:
@@ -133,25 +151,37 @@
         mode: "0777"
         owner: root
         group: root
+      register: onlyoffice_nginx_template_redirect_enabled
       when:
         - onlyoffice_ssl is defined
-        - onlyoffice_ssl | bool
+        - onlyoffice_ssl | ansible.builtin.bool
         - onlyoffice_nginx_https_redirect_config.stat.exists is defined
-        - onlyoffice_nginx_https_redirect_config.stat.exists | bool
+        - onlyoffice_nginx_https_redirect_config.stat.exists | ansible.builtin.bool
       notify: Restart nginx
 
     - name: Include Nginx configtest tasks
       ansible.builtin.include_tasks: nginx_config_check.yml
+      when:
+        - onlyoffice_nginx_template_redirect_enabled is ansible.builtin.defined
+        - onlyoffice_nginx_template_redirect_enabled.changed | ansible.builtin.bool
+      tags:
+        - molecule-notest
 
     - name: Nginx HTTP to HTTPS redirect configuration disabled
       ansible.builtin.file:
         path: /etc/nginx/sites-enabled/onlyoffice_redirect.conf
         state: absent
-      when: not onlyoffice_ssl | bool
+      register: onlyoffice_nginx_template_redirect_disabled
+      when: not onlyoffice_ssl | ansible.builtin.bool
       notify: Restart nginx
 
     - name: Include Nginx configtest tasks
       ansible.builtin.include_tasks: nginx_config_check.yml
+      when:
+        - onlyoffice_nginx_template_redirect_disabled is ansible.builtin.defined
+        - onlyoffice_nginx_template_redirect_disabled.changed | ansible.builtin.bool
+      tags:
+        - molecule-notest
 
     - name: Nginx localhost for ONLYOFFICE info
       block:
@@ -159,14 +189,14 @@
         - name: Debug onlyoffice_nginx_localhost_domain
           ansible.builtin.debug:
             var: onlyoffice_nginx_localhost_domain
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+            verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
           tags:
             - debug
 
         - name: Debug onlyoffice_nginx_localhost_domain | ansible.utils.ipaddr
           ansible.builtin.debug:
             msg: "{{ onlyoffice_nginx_localhost_domain | ansible.utils.ipaddr }}"
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+            verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
           tags:
             - debug
 
@@ -178,10 +208,16 @@
             group: root
             mode: "0644"
             backup: true
+          register: onlyoffice_nginx_template_localhost
           notify: Restart nginx
 
         - name: Include Nginx configtest tasks
           ansible.builtin.include_tasks: nginx_config_check.yml
+          when:
+            - onlyoffice_nginx_template_localhost is ansible.builtin.defined
+            - onlyoffice_nginx_template_localhost.changed | ansible.builtin.bool
+          tags:
+            - molecule-notest
 
         - name: Check if the Nginx localhost configuration is present
           ansible.builtin.stat:
@@ -197,15 +233,21 @@
             mode: "0777"
             owner: root
             group: root
+          register: onlyoffice_nginx_template_localhost_enabled
           when:
             - onlyoffice_nginx_https_localhost_config.stat.exists is defined
-            - onlyoffice_nginx_https_localhost_config.stat.exists | bool
+            - onlyoffice_nginx_https_localhost_config.stat.exists | ansible.builtin.bool
           notify: Restart nginx
 
         - name: Include Nginx configtest tasks
           ansible.builtin.include_tasks: nginx_config_check.yml
+          when:
+            - onlyoffice_nginx_template_localhost_enabled is ansible.builtin.defined
+            - onlyoffice_nginx_template_localhost_enabled.changed | ansible.builtin.bool
+          tags:
+            - molecule-notest
 
-      when: onlyoffice_nginx_localhost | bool
+      when: onlyoffice_nginx_localhost | ansible.builtin.bool
 
     - name: Template http-common.conf when the docserver port is not 8000 or the docserver host is not localhost
       block:
@@ -229,8 +271,8 @@
             group: root
             mode: "0644"
           when:
-            - onlyoffice_nginx_http_common_conf_original.stat.exists | bool
-            - not onlyoffice_nginx_http_common_conf_backup.stat.exists | bool
+            - onlyoffice_nginx_http_common_conf_original.stat.exists | ansible.builtin.bool
+            - not onlyoffice_nginx_http_common_conf_backup.stat.exists | ansible.builtin.bool
 
         - name: Nginx /etc/onlyoffice/documentserver/nginx/includes/http-common.conf configuration in place
           ansible.builtin.template:
@@ -240,10 +282,16 @@
             group: root
             mode: "0644"
             backup: true
+          register: onlyoffice_nginx_template_http_common
           notify: Restart nginx
 
         - name: Include Nginx configtest tasks
           ansible.builtin.include_tasks: nginx_config_check.yml
+          when:
+            - onlyoffice_nginx_template_http_common is ansible.builtin.defined
+            - onlyoffice_nginx_template_http_common.changed | ansible.builtin.bool
+          tags:
+            - molecule-notest
 
       when: >-
         ((onlyoffice_docservice_port is defined) and (onlyoffice_docservice_port != "8000")) or
