@@ -42,7 +42,9 @@ map $http_cloudfront_forwarded_proto:$http_x_forwarded_proto $the_scheme {
      default $scheme;
      "~^https?:.*" $http_cloudfront_forwarded_proto;
      "~^:https?$" $http_x_forwarded_proto;
+{% if onlyoffice_docserver_semver is ansible.builtin.version('10.0.0', 'ge', version_type='semver') %}
      "~^:wss$" https;
+{% endif %}
 }
 
 map $http_x_forwarded_host $the_host {
