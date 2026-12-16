@@ -126,7 +126,7 @@
         group: root
         mode: "0644"
         backup: true
-        register: onlyoffice_nginx_template_redirect
+      register: onlyoffice_nginx_template_redirect
       notify: Restart nginx
 
     - name: Include Nginx configtest tasks
