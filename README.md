@@ -2,7 +2,7 @@
 
 [![pipeline status](https://git.coop/webarch/onlyoffice/badges/master/pipeline.svg)](https://git.coop/webarch/onlyoffice/-/commits/master)
 
-**We are no longer updating this role as Nextcloud 34.x requires [Euro-Office](https://git.coop/webarch/eurooffice) to be used in place of ONLYOFFICE.**
+**This role is due to be replaced wiht the [Nextcloud Office Ansible role](https://git.coop/webarch/nextcloudoffice).**
 
 This Ansible role is based on the instructions for [Installing ONLYOFFICE Docs Community Edition for Debian, Ubuntu, and derivatives](https://helpcenter.onlyoffice.com/installation/docs-community-install-ubuntu.aspx).
 
