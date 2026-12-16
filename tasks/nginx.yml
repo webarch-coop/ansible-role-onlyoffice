@@ -52,25 +52,8 @@
         quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
       when: not ansible_check_mode | bool
 
-    - name: Nginx configtest  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: service nginx configtest
-      check_mode: false
-      changed_when: false
-
-    - name: Nginx configtest and config dump  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: nginx -T
-      check_mode: false
-      changed_when: false
-      register: onlyoffice_nginx_t
-
-    - name: Debug onlyoffice_nginx_t
-      ansible.builtin.debug:
-        var: onlyoffice_nginx_t
-        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-      tags:
-        - debug
+    - name: Include Nginx configtest tasks
+      ansible.builtin.include_tasks: nginx_config_check.yml
 
     - name: Check if the original /etc/onlyoffice/documentserver/nginx/ds.conf exists
       ansible.builtin.stat:
@@ -106,11 +89,8 @@
       when: onlyoffice_nginx_ds_conf_original.stat.exists | bool
       notify: Restart nginx
 
-    - name: Nginx configtest  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: service nginx configtest
-      check_mode: false
-      changed_when: false
+    - name: Include Nginx configtest tasks
+      ansible.builtin.include_tasks: nginx_config_check.yml
 
     # https://helpcenter.onlyoffice.com/server/linux/document/switch-to-https.aspx
     - name: Nginx /etc/onlyoffice/documentserver/nginx/ds.conf configuration in place
@@ -121,14 +101,10 @@
         group: root
         mode: "0644"
         backup: true
-        validate: nginx -t -c %s
       notify: Restart nginx
 
-    - name: Nginx configtest  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: service nginx configtest
-      check_mode: false
-      changed_when: false
+    - name: Include Nginx configtest tasks
+      ansible.builtin.include_tasks: nginx_config_check.yml
 
     - name: Nginx HTTP to HTTPS redirect configuration in place
       ansible.builtin.template:
@@ -138,14 +114,10 @@
         group: root
         mode: "0644"
         backup: true
-        validate: nginx -t -c %s
       notify: Restart nginx
 
-    - name: Nginx configtest  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: service nginx configtest
-      check_mode: false
-      changed_when: false
+    - name: Include Nginx configtest tasks
+      ansible.builtin.include_tasks: nginx_config_check.yml
 
     - name: Check if the Nginx HTTP to HTTPS redirect configuration is present
       ansible.builtin.stat:
@@ -161,7 +133,6 @@
         mode: "0777"
         owner: root
         group: root
-        validate: nginx -t -c %s
       when:
         - onlyoffice_ssl is defined
         - onlyoffice_ssl | bool
@@ -169,11 +140,8 @@
         - onlyoffice_nginx_https_redirect_config.stat.exists | bool
       notify: Restart nginx
 
-    - name: Nginx configtest  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: service nginx configtest
-      check_mode: false
-      changed_when: false
+    - name: Include Nginx configtest tasks
+      ansible.builtin.include_tasks: nginx_config_check.yml
 
     - name: Nginx HTTP to HTTPS redirect configuration disabled
       ansible.builtin.file:
@@ -182,11 +150,8 @@
       when: not onlyoffice_ssl | bool
       notify: Restart nginx
 
-    - name: Nginx configtest  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: service nginx configtest
-      check_mode: false
-      changed_when: false
+    - name: Include Nginx configtest tasks
+      ansible.builtin.include_tasks: nginx_config_check.yml
 
     - name: Nginx localhost for ONLYOFFICE info
       block:
@@ -213,14 +178,10 @@
             group: root
             mode: "0644"
             backup: true
-            validate: nginx -t -c %s
           notify: Restart nginx
 
-        - name: Nginx configtest  # noqa: command-instead-of-module
-          ansible.builtin.command:
-            cmd: service nginx configtest
-          check_mode: false
-          changed_when: false
+        - name: Include Nginx configtest tasks
+          ansible.builtin.include_tasks: nginx_config_check.yml
 
         - name: Check if the Nginx localhost configuration is present
           ansible.builtin.stat:
@@ -236,17 +197,13 @@
             mode: "0777"
             owner: root
             group: root
-            validate: nginx -t -c %s
           when:
             - onlyoffice_nginx_https_localhost_config.stat.exists is defined
             - onlyoffice_nginx_https_localhost_config.stat.exists | bool
           notify: Restart nginx
 
-        - name: Nginx configtest  # noqa: command-instead-of-module
-          ansible.builtin.command:
-            cmd: service nginx configtest
-          check_mode: false
-          changed_when: false
+        - name: Include Nginx configtest tasks
+          ansible.builtin.include_tasks: nginx_config_check.yml
 
       when: onlyoffice_nginx_localhost | bool
 
@@ -283,14 +240,10 @@
             group: root
             mode: "0644"
             backup: true
-            validate: nginx -t -c %s
           notify: Restart nginx
 
-        - name: Nginx configtest  # noqa: command-instead-of-module
-          ansible.builtin.command:
-            cmd: service nginx configtest
-          check_mode: false
-          changed_when: false
+        - name: Include Nginx configtest tasks
+          ansible.builtin.include_tasks: nginx_config_check.yml
 
       when: >-
         ((onlyoffice_docservice_port is defined) and (onlyoffice_docservice_port != "8000")) or
@@ -316,26 +269,8 @@
         - onlyoffice_nginx_sites_disabled != []
       notify: Restart nginx
 
-    - name: Nginx configtest  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: service nginx configtest
-      check_mode: false
-      changed_when: false
-      notify: Restart nginx
-
-    - name: Nginx configtest and config dump  # noqa: command-instead-of-module
-      ansible.builtin.command:
-        cmd: nginx -T
-      check_mode: false
-      changed_when: false
-      register: onlyoffice_nginx_t
-
-    - name: Debug onlyoffice_nginx_t
-      ansible.builtin.debug:
-        var: onlyoffice_nginx_t
-        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-      tags:
-        - debug
+    - name: Include Nginx configtest tasks
+      ansible.builtin.include_tasks: nginx_config_check.yml
 
   tags:
     - onlyoffice
