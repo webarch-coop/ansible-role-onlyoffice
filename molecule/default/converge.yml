@@ -177,7 +177,7 @@
                 default_character_set: utf8mb4
                 max_allowed_packet: "64M"
         mariadb_underscore_autoupdate: true
-      when: ansible_facts.distribution_release is not ansible.builtin.regex('bookworm|forky|noble|resolute|trixie')
+      when: ansible_facts.distribution_release is ansible.builtin.regex('bookworm|noble')
       tags:
         - molecule-idempotence-notest
 
