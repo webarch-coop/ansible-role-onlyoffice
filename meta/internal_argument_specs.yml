@@ -308,6 +308,10 @@ argument_specs:
         type: dict
         required: false
         description: Internal dictionary for the result from statting /etc/nginx/sites-available/onlyoffice_redirect.conf.
+      onlyoffice_nginx_t:
+        type: dict
+        required: false
+        desctiption: Internal dictionary
       onlyoffice_nginx_template_ds:
         type: dict
         required: false
